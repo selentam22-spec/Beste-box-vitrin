@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE BESTIE BOX — İnteraktif Vitrin & Portfolyo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f1eb;
+      --card: rgba(255, 255, 255, 0.78);
+      --ink: #1e181b;
+      --rose: #b85d75;
+      --soft-pink: #f3dce3;
+      --muted: #6f656a;
+      --line: rgba(30, 24, 27, 0.11);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top, #fffdfb 0%, var(--bg) 70%, #ebe1d7 100%);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 22px;
+      background: rgba(246, 241, 235, 0.82);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: 20px;
+      letter-spacing: 1.5px;
+    }
+
+    .bag-pill {
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 30px 20px 18px;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 10px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--rose);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(32px, 7vw, 50px);
+      font-weight: 700;
+      line-height: 1.02;
+      margin-bottom: 10px;
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--rose);
+    }
+
+    .hero p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* Vitrin Alanı */
+    .showcase {
+      max-width: 760px;
+      margin: 12px auto 26px;
+      padding: 0 16px;
+    }
+
+    .showcase-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 11px;
+      letter-spacing: 1.4px;
+      color: var(--muted);
+    }
+
+    .nav-arrows {
+      display: flex;
+      gap: 8px;
+    }
+
+    .arrow-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: #fff;
+      font-size: 15px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+    }
+
+    .shelf-line {
+      height: 4px;
+      background: linear-gradient(90deg, transparent, #c9b7a8, transparent);
+      margin-bottom: 14px;
+    }
+
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .item-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      transition: transform 0.25s ease;
+    }
+
+    .item-card:hover { transform: translateY(-4px); }
+    .item-card.dragging {
+      opacity: 0.75;
+      transform: scale(1.05) rotate(2deg);
+      cursor: grabbing;
+    }
+
+    .item-stage {
+      width: 100%;
+      height: 195px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 16px 22px rgba(30, 24, 27, 0.12));
+      transition: transform 0.35s ease;
+    }
+
+    .item-card.inspected .item-stage {
+      transform: scale(1.06) rotate(-2deg);
+    }
+
+    .item-meta {
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 10px 14px;
+      text-align: center;
+      margin-top: 6px;
+      width: 100%;
+      max-width: 220px;
+    }
+
+    .item-name {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .item-price {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Kasa ve Bırakma Alanı */
+    .dock {
+      max-width: 760px;
+      margin: 0 auto 32px;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 14px;
+    }
+
+    .pos-card {
+      background: var(--ink);
+      color: #fff;
+      border-radius: 22px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .pos-sub {
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: #b8adb2;
+      text-transform: uppercase;
+    }
+
+    .pos-sum {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 30px;
+      font-weight: 700;
+      margin: 4px 0 12px;
+    }
+
+    .pos-btn {
+      background: #fff;
+      color: var(--ink);
+      border: none;
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .drop-zone {
+      background: var(--card);
+      border: 1.5px dashed var(--rose);
+      border-radius: 22px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .drop-zone.over {
+      background: var(--soft-pink);
+      border-style: solid;
+      transform: scale(1.02);
+    }
+
+    .drop-badge {
+      background: var(--soft-pink);
+      color: var(--rose);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .drop-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .drop-hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* Markalar İçin Portfolyo Notu */
+    .studio-pitch {
+      max-width: 760px;
+      margin: 0 auto 44px;
+      padding: 0 16px;
+    }
+
+    .pitch-box {
+      background: rgba(255, 255, 255, 0.6);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pitch-box h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 24px;
+    }
+
+    .pitch-box p {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* Seçim Penceresi */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 24, 27, 0.45);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .modal-bg.open { display: flex; }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 22px;
+      padding: 22px;
+      max-width: 330px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .option-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 16px 0;
+    }
+
+    .opt-btn {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #faf7f4;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .opt-btn:hover {
+      background: var(--ink);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">THE BESTIE BOX</div>
+    <button class="bag-pill" id="bagBtn">Sepet (0)</button>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">BEST FRIEND JEWELRY ADVENT &amp; GIFT STUDIO</div>
+    <h1>Made to share, <em>crafted to keep.</em></h1>
+    <p>Kutuları incelemek için dokun; sepete eklemek için alttaki alana sürükle.</p>
+  </section>
+
+  <section class="showcase">
+    <div class="showcase-bar">
+      <span>KOLEKSİYON VİTRİNİ</span>
+      <div class="nav-arrows">
+        <button class="arrow-btn" id="prevBtn">←</button>
+        <button class="arrow-btn" id="nextBtn">→</button>
+      </div>
+    </div>
+    <div class="shelf-line"></div>
+    <div class="items-grid" id="itemsGrid"></div>
+  </section>
+
+  <section class="dock">
+    <div class="pos-card">
+      <div>
+        <div class="pos-sub">SEPET TOPLAMI</div>
+        <div class="pos-sum" id="sumText">₺0,00</div>
+      </div>
+      <button class="pos-btn" id="orderBtn">Sipariş Özeti</button>
+    </div>
+
+    <div class="drop-zone" id="dropZone">
+      <div class="drop-badge">SÜRÜKLE &amp; BIRAK</div>
+      <div class="drop-title">Parçayı Buraya Bırak</div>
+      <div class="drop-hint">Kutu/kordon seçimi için sürükle</div>
+    </div>
+  </section>
+
+  <section class="studio-pitch">
+    <div class="pitch-box">
+      <h2>Markalar İçin Özel İnteraktif Vitrınlar</h2>
+      <p>Standart e-ticaret sayfaları yerine markanızın hikayesini oynanabilir, sürükle-bırak özellikli ve mobil uyumlu bir vitrine dönüştürüyoruz. Takı, butik moda, hediye kutusu ve niş markalar için özel konsept tasarımı.</p>
+    </div>
+  </section>
+
+  <div class="modal-bg" id="optModal">
+    <div class="modal-box">
+      <h3 id="mTitle" style="font-family:'Cormorant Garamond',serif; font-size:22px;">Ürün</h3>
+      <p id="mPrice" style="font-size:12px; color:#6f656a; margin-top:4px;">₺0,00</p>
+      <div class="option-row">
+        <button class="opt-btn" data-opt="Standart">Standart</button>
+        <button class="opt-btn" data-opt="Hediye Notlu">Hediye Notlu</button>
+        <button class="opt-btn" data-opt="İkili Kutu">İkili Kutu</button>
+      </div>
+      <button id="mCancel" style="background:none; border:none; font-size:12px; color:#6f656a; cursor:pointer;">Kapat</button>
+    </div>
+  </div>
+
+  <script>
+    function drawGiftSVG(kind) {
+      if (kind === "advent") {
+        return `<svg viewBox="0 0 180 180" width="165" height="165">
+          <rect x="34" y="34" width="112" height="122" rx="14" fill="#f5d5df" stroke="#b85d75" stroke-width="2"/>
+          <rect x="46" y="46" width="24" height="24" rx="5" fill="#fff9fb" stroke="#d48fa3" stroke-width="1.2"/>
+          <rect x="78" y="46" width="24" height="24" rx="5" fill="#fff9fb" stroke="#d48fa3" stroke-width="1.2"/>
+          <rect x="110" y="46" width="24" height="24" rx="5" fill="#fff9fb" stroke="#d48fa3" stroke-width="1.2"/>
+          <rect x="46" y="78" width="24" height="24" rx="5" fill="#fff9fb" stroke="#d48fa3" stroke-width="1.2"/>
+          <rect x="78" y="78" width="24" height="24" rx="5" fill="#ffe6ee" stroke="#b85d75" stroke-width="1.5"/>
+          <rect x="110" y="78" width="24" height="24" rx="5" fill="#fff9fb" stroke="#d48fa3" stroke-width="1.2"/>
+          <rect x="46" y="110" width="88" height="32" rx="8" fill="#b85d75"/>
+          <text x="90" y="130" text-anchor="middle" fill="#fff" font-size="10" font-family="sans-serif" font-weight="bold">BESTIE BOX</text>
+        </svg>`;
+      }
+      if (kind === "necklace") {
+        return `<svg viewBox="0 0 180 180" width="165" height="165">
+          <path d="M52 44 Q90 128 128 44" fill="none" stroke="#c89d54" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="90" cy="103" r="13" fill="#f7e2b2" stroke="#b8893b" stroke-width="2"/>
+          <path d="M90 97 L92 101 L97 101 L93 104 L95 109 L90 106 L85 109 L87 104 L83 101 L88 101 Z" fill="#b8893b"/>
+        </svg>`;
+      }
+      if (kind === "bracelet") {
+        return `<svg viewBox="0 0 180 180" width="165" height="165">
+          <ellipse cx="90" cy="96" rx="46" ry="26" fill="none" stroke="#b85d75" stroke-width="3"/>
+          <circle cx="52" cy="86" r="6" fill="#fff" stroke="#b85d75" stroke-width="1.5"/>
+          <circle cx="72" cy="72" r="6" fill="#f7d6e0" stroke="#b85d75" stroke-width="1.5"/>
+          <circle cx="90" cy="70" r="7" fill="#f7e2b2" stroke="#b8893b" stroke-width="1.5"/>
+          <circle cx="108" cy="72" r="6" fill="#f7d6e0" stroke="#b85d75" stroke-width="1.5"/>
+          <circle cx="128" cy="86" r="6" fill="#fff" stroke="#b85d75" stroke-width="1.5"/>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 180 180" width="165" height="165">
+        <rect x="40" y="64" width="100" height="74" rx="10" fill="#ead8cf" stroke="#8f7264" stroke-width="2"/>
+        <rect x="35" y="48" width="110" height="22" rx="7" fill="#f5eae4" stroke="#8f7264" stroke-width="2"/>
+        <rect x="82" y="48" width="16" height="90" fill="#d99fb0"/>
+      </svg>`;
+    }
+
+    const catalog = [
+      { id: 1, name: "Best Friend Advent Box", price: 1650, kind: "advent" },
+      { id: 2, name: "Star Charm Bestie Kolye", price: 720, kind: "necklace" },
+      { id: 3, name: "Pearl & Pink Bileklik", price: 580, kind: "bracelet" },
+      { id: 4, name: "Keep-Safe Hatıra Kutusu", price: 490, kind: "keepsake" }
+    ];
+
+    let idx = 0;
+    let cart = [];
+    let activeItem = null;
+
+    const grid = document.getElementById("itemsGrid");
+    const dropZone = document.getElementById("dropZone");
+    const sumText = document.getElementById("sumText");
+    const bagBtn = document.getElementById("bagBtn");
+    const optModal = document.getElementById("optModal");
+
+    function money(n) {
+      return `₺${n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function renderGrid() {
+      grid.innerHTML = "";
+      for (let i = 0; i < 2; i++) {
+        const p = catalog[(idx + i) % catalog.length];
+        const card = document.createElement("div");
+        card.className = "item-card";
+        card.draggable = true;
+        card.innerHTML = `
+          <div class="item-stage">${drawGiftSVG(p.kind)}</div>
+          <div class="item-meta">
+            <div class="item-name">${p.name}</div>
+            <div class="item-price">${money(p.price)}</div>
+          </div>
+        `;
+
+        card.addEventListener("click", () => card.classList.toggle("inspected"));
+
+        card.addEventListener("dragstart", (e) => {
+          card.classList.add("dragging");
+          e.dataTransfer.setData("text/plain", p.id);
+        });
+        card.addEventListener("dragend", () => card.classList.remove("dragging"));
+
+        card.addEventListener("touchstart", () => card.classList.add("dragging"), { passive: true });
+        card.addEventListener("touchend", (e) => {
+          card.classList.remove("dragging");
+          const t = e.changedTouches[0];
+          const r = dropZone.getBoundingClientRect();
+          if (t.clientX >= r.left && t.clientX <= r.right && t.clientY >= r.top && t.clientY <= r.bottom) {
+            openOptModal(p);
+          }
+        });
+
+        grid.appendChild(card);
+      }
+    }
+
+    function openOptModal(item) {
+      activeItem = item;
+      document.getElementById("mTitle").textContent = item.name;
+      document.getElementById("mPrice").textContent = money(item.price);
+      optModal.classList.add("open");
+    }
+
+    function refreshCart() {
+      const total = cart.reduce((s, x) => s + x.price, 0);
+      sumText.textContent = money(total);
+      bagBtn.textContent = `Sepet (${cart.length})`;
+    }
+
+    dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.classList.add("over"); });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("over"));
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("over");
+      const id = Number(e.dataTransfer.getData("text/plain"));
+      const item = catalog.find(x => x.id === id);
+      if (item) openOptModal(item);
+    });
+
+    document.querySelectorAll(".opt-btn").forEach(b => {
+      b.addEventListener("click", () => {
+        if (activeItem) {
+          cart.push({ ...activeItem, opt: b.dataset.opt });
+          refreshCart();
+          activeItem = null;
+        }
+        optModal.classList.remove("open");
+      });
+    });
+
+    document.getElementById("mCancel").addEventListener("click", () => {
+      activeItem = null;
+      optModal.classList.remove("open");
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      idx = (idx - 1 + catalog.length) % catalog.length;
+      renderGrid();
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      idx = (idx + 1) % catalog.length;
+      renderGrid();
+    });
+
+    document.getElementById("orderBtn").addEventListener("click", () => {
+      if (!cart.length) {
+        alert("Sepet boş. Ürünleri sürükleyip bırakabilirsin.");
+        return;
+      }
+      const lines = cart.map(c => `• ${c.name} (${c.opt}) — ${money(c.price)}`).join("\n");
+      alert(`Seçilen Ürünler:\n\n${lines}\n\nToplam: ${sumText.textContent}`);
+    });
+
+    renderGrid();
+  </script>
+</body>
+</html>
